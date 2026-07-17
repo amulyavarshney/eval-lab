@@ -1,10 +1,13 @@
-.PHONY: test build web serve cli
+.PHONY: test build web pages serve cli
 
 test:
 	go test ./...
 
 web:
 	cd web && npm ci && npm run build
+
+pages:
+	cd web && npm ci && npm run build:pages
 
 cli: web
 	go build -o eval ./cmd/eval

@@ -1,6 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { api } from './api'
+import { api, demoModeActive } from './api'
 import RunsPage from './pages/RunsPage'
 import RunDetailPage from './pages/RunDetailPage'
 import PlaygroundPage from './pages/PlaygroundPage'
@@ -20,6 +20,8 @@ export default function App() {
       .catch(() => setStatus('offline'))
   }, [])
 
+  const demo = demoModeActive() || status === 'demo'
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -34,8 +36,10 @@ export default function App() {
           <NavLink to="/compare">Compare</NavLink>
         </nav>
         <div className="sidebar-foot">
-          <strong>API {status}</strong>
-          Providers: {providers.length ? providers.join(', ') : 'none'}
+          <strong>{demo ? 'Static demo' : `API ${status}`}</strong>
+          {demo
+            ? 'Browse sample runs on GitHub Pages. Run ./eval serve for live evals.'
+            : `Providers: ${providers.length ? providers.join(', ') : 'none'}`}
         </div>
       </aside>
       <main className="content">
