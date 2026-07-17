@@ -1,0 +1,16 @@
+name: perf-thresholds
+description: Performance threshold suite
+target:
+  type: mock
+thresholds:
+  min_pass_rate: 1.0
+  max_p95_ms: 5000
+cases:
+  - id: latency-check
+    mode: single_turn
+    input: "What's the weather in San Francisco?"
+    expected:
+      max_latency_ms: 5000
+      max_cost_usd: 0.01
+      contains:
+        - "72"

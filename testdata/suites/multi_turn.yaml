@@ -1,0 +1,38 @@
+name: multi-turn-mock
+description: Multi-turn multi-agent trajectory suite
+target:
+  type: mock
+judge:
+  enabled: false
+thresholds:
+  min_pass_rate: 1.0
+cases:
+  - id: billing-handoff
+    mode: multi_turn
+    turns:
+      - message: "I need help with my invoice"
+      - message: "Can you transfer me to billing?"
+      - message: "What's on my billing account?"
+    expected:
+      contains:
+        - "invoice"
+      trajectory_match_mode: subset
+      trajectory:
+        turns:
+          - role: assistant
+            agent_id: router-agent
+            tool_calls:
+              - name: handoff
+          - role: assistant
+            agent_id: billing-agent
+            tool_calls:
+              - name: lookup_invoice
+      max_latency_ms: 10000
+  - id: weather-multi
+    mode: multi_turn
+    turns:
+      - message: "Hi, I have a question"
+      - message: "What's the weather today?"
+    expected:
+      contains:
+        - "weather"

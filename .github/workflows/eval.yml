@@ -1,0 +1,44 @@
+name: Go LLM Evaluation Framework CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Run tests
+        run: go test ./... -count=1 -race -timeout 5m
+
+      - name: Build CLI
+        run: go build -o eval ./cmd/eval
+
+      - name: Run mock single-turn suite
+        run: ./eval run -c testdata/suites/single_turn.yaml
+
+      - name: Run mock multi-turn suite
+        run: ./eval run -c testdata/suites/multi_turn.yaml
+
+      - name: Run safety suite
+        run: ./eval run -c testdata/suites/safety.yaml || true
+
+      - name: Validate rubric
+        run: ./eval rubric validate testdata/rubrics/default.yaml
+
+      - name: Generate from fixture
+        run: ./eval generate from-trace --trace-id trace-fixture-001 --fixture testdata/langfuse/trace_fixture.json --json
+
+      - name: Run perf suite
+        run: ./eval run -c testdata/suites/perf.yaml

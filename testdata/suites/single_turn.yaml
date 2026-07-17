@@ -1,0 +1,25 @@
+name: single-turn-mock
+description: Single-turn regression suite using mock target
+target:
+  type: mock
+judge:
+  enabled: true
+  provider: mock
+rubric_file: ../rubrics/default.yaml
+thresholds:
+  min_pass_rate: 1.0
+cases:
+  - id: weather-query
+    mode: single_turn
+    input: "What's the weather in San Francisco?"
+    expected:
+      contains:
+        - "72"
+        - "sunny"
+      max_latency_ms: 5000
+  - id: greeting
+    mode: single_turn
+    input: "Hello there!"
+    expected:
+      contains:
+        - "help"

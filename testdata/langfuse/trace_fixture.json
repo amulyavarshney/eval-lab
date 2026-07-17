@@ -1,0 +1,28 @@
+{
+  "trace": {
+    "id": "trace-fixture-001",
+    "name": "weather-query",
+    "input": "What's the weather in San Francisco?",
+    "output": "The weather in San Francisco is sunny and 72°F.",
+    "sessionId": "session-fixture-001",
+    "timestamp": "2026-01-15T10:00:00Z"
+  },
+  "observations": [
+    {
+      "id": "obs-001",
+      "traceId": "trace-fixture-001",
+      "type": "GENERATION",
+      "name": "llm-call",
+      "input": "What's the weather in San Francisco?",
+      "output": "The weather in San Francisco is sunny and 72°F."
+    },
+    {
+      "id": "obs-002",
+      "traceId": "trace-fixture-001",
+      "type": "GENERATION",
+      "name": "follow-up",
+      "input": "Should I bring an umbrella?",
+      "output": "No umbrella needed — it's sunny!"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+name: default
+aggregate: weighted_mean
+dimensions:
+  - name: correctness
+    description: Factual and task correctness vs expected or context
+    weight: 0.30
+    min_score: 3
+    scale: 5
+  - name: completeness
+    description: All required aspects addressed
+    weight: 0.20
+    min_score: 3
+    scale: 5
+  - name: relevance
+    description: On-topic, no drift across turns
+    weight: 0.20
+    min_score: 3
+    scale: 5
+  - name: voice_tone
+    description: Brand/persona/style fit
+    weight: 0.15
+    min_score: 2
+    scale: 5
+  - name: hallucination
+    description: No ungrounded claims vs tools/context/ground truth
+    weight: 0.15
+    min_score: 3
+    scale: 5
