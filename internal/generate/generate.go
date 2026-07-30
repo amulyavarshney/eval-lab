@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/langfuse"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/langfuse"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 	"gopkg.in/yaml.v3"
 )
 

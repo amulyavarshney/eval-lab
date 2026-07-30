@@ -3,8 +3,8 @@ package safety_test
 import (
 	"testing"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/safety"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/safety"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 func TestNoPII(t *testing.T) {

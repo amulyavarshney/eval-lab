@@ -10,18 +10,17 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 	"time"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/config"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/generate"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/perf"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/provider"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/report"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/runner"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/store"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/target"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/config"
+	"github.com/amulyavarshney/eval-lab/internal/generate"
+	"github.com/amulyavarshney/eval-lab/internal/perf"
+	"github.com/amulyavarshney/eval-lab/internal/provider"
+	"github.com/amulyavarshney/eval-lab/internal/report"
+	"github.com/amulyavarshney/eval-lab/internal/runner"
+	"github.com/amulyavarshney/eval-lab/internal/store"
+	"github.com/amulyavarshney/eval-lab/internal/target"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 //go:embed all:dist
@@ -33,15 +32,6 @@ type Server struct {
 	store    *store.Store
 	cfg      *config.Config
 	registry *provider.Registry
-	mu       sync.RWMutex
-	active   map[string]*activeRun
-}
-
-type activeRun struct {
-	ID        string    `json:"id"`
-	SuitePath string    `json:"suite_path"`
-	StartedAt time.Time `json:"started_at"`
-	Status    string    `json:"status"`
 }
 
 // RunSummary is a lightweight list item for the dashboard.
@@ -117,7 +107,6 @@ func New(addr string, cfg *config.Config) (*Server, error) {
 		store:    store.New(storeDir),
 		cfg:      cfg,
 		registry: reg,
-		active:   make(map[string]*activeRun),
 	}, nil
 }
 
@@ -143,17 +132,29 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/generate", s.handleGenerate)
 	mux.HandleFunc("/api/v1/providers", s.handleProviders)
 	mux.HandleFunc("/api/v1/compare", s.handleCompare)
-	mux.HandleFunc("/api/v1/active", s.handleActive)
 }
 
 func withCORS(next http.Handler) http.Handler {
+	allowed := map[string]bool{
+		"http://localhost:5173": true,
+		"http://127.0.0.1:5173": true,
+		"http://localhost:8080": true,
+		"http://127.0.0.1:8080": true,
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		origin := r.Header.Get("Origin")
+		if allowed[origin] {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Vary", "Origin")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Accept")
+		}
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
+		}
+		if r.Body != nil && (r.Method == http.MethodPost || r.Method == http.MethodPut) {
+			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 		}
 		next.ServeHTTP(w, r)
 	})
@@ -189,16 +190,6 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"time":      time.Now().UTC(),
 		"providers": s.registry.List(),
 	})
-}
-
-func (s *Server) handleActive(w http.ResponseWriter, r *http.Request) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	list := make([]*activeRun, 0, len(s.active))
-	for _, a := range s.active {
-		list = append(list, a)
-	}
-	writeJSON(w, list)
 }
 
 func (s *Server) handleSuites(w http.ResponseWriter, r *http.Request) {
@@ -262,11 +253,16 @@ func (s *Server) handleRuns(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "suite_path required", 400)
 			return
 		}
-		if req.Stream || strings.Contains(r.Header.Get("Accept"), "text/event-stream") {
-			s.streamSuite(w, r, req.SuitePath)
+		suitePath, err := safeReadPath(req.SuitePath)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
 			return
 		}
-		result, err := s.runSuite(r.Context(), req.SuitePath, nil)
+		if req.Stream || strings.Contains(r.Header.Get("Accept"), "text/event-stream") {
+			s.streamSuite(w, r, suitePath)
+			return
+		}
+		result, err := s.runSuite(r.Context(), suitePath, nil)
 		if err != nil {
 			http.Error(w, err.Error(), 500)
 			return
@@ -421,11 +417,20 @@ func (s *Server) handleGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(req.BulkIDs) > 0 {
+		fixture := req.FixturePath
+		if fixture != "" {
+			safe, err := safeReadPath(fixture)
+			if err != nil {
+				http.Error(w, err.Error(), 400)
+				return
+			}
+			fixture = safe
+		}
 		cases := make([]*eval.Case, 0, len(req.BulkIDs))
 		errors := make([]map[string]string, 0)
 		for _, id := range req.BulkIDs {
 			c, err := generate.FromTrace(r.Context(), generate.Options{
-				TraceID: id, FixturePath: req.FixturePath,
+				TraceID: id, FixturePath: fixture,
 			})
 			if err != nil {
 				errors = append(errors, map[string]string{"trace_id": id, "error": err.Error()})
@@ -436,8 +441,17 @@ func (s *Server) handleGenerate(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"cases": cases, "errors": errors})
 		return
 	}
+	fixture := req.FixturePath
+	if fixture != "" {
+		safe, err := safeReadPath(fixture)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		fixture = safe
+	}
 	c, err := generate.FromTrace(r.Context(), generate.Options{
-		TraceID: req.TraceID, FixturePath: req.FixturePath,
+		TraceID: req.TraceID, FixturePath: fixture,
 	})
 	if err != nil {
 		http.Error(w, err.Error(), 500)
@@ -568,16 +582,6 @@ func (s *Server) runSuite(ctx context.Context, suitePath string, progressOut cha
 		closeProgress()
 		return nil, err
 	}
-
-	activeID := fmt.Sprintf("active-%d", time.Now().UnixNano())
-	s.mu.Lock()
-	s.active[activeID] = &activeRun{ID: activeID, SuitePath: suitePath, StartedAt: time.Now(), Status: "running"}
-	s.mu.Unlock()
-	defer func() {
-		s.mu.Lock()
-		delete(s.active, activeID)
-		s.mu.Unlock()
-	}()
 
 	go func() {
 		for ev := range rn.Progress() {

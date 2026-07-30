@@ -3,8 +3,8 @@ package perf_test
 import (
 	"testing"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/perf"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/perf"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 func TestAnalyze(t *testing.T) {

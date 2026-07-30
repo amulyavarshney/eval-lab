@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/config"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/store"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/config"
+	"github.com/amulyavarshney/eval-lab/internal/store"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 func TestSaveLoadCompare(t *testing.T) {

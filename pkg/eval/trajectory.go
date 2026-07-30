@@ -13,45 +13,6 @@ const (
 	MatchSuperset  = "superset"
 )
 
-// TotalLatencyMs sums per-turn latency.
-func (t *Trajectory) TotalLatencyMs() int64 {
-	if t == nil {
-		return 0
-	}
-	var total int64
-	for _, turn := range t.Turns {
-		total += turn.LatencyMs
-		for _, tc := range turn.ToolCalls {
-			total += tc.LatencyMs
-		}
-	}
-	return total
-}
-
-// TotalCostUSD sums per-turn cost.
-func (t *Trajectory) TotalCostUSD() float64 {
-	if t == nil {
-		return 0
-	}
-	var total float64
-	for _, turn := range t.Turns {
-		total += turn.CostUSD
-	}
-	return total
-}
-
-// TotalTokens returns input and output token counts.
-func (t *Trajectory) TotalTokens() (in, out int) {
-	if t == nil {
-		return 0, 0
-	}
-	for _, turn := range t.Turns {
-		in += turn.TokensIn
-		out += turn.TokensOut
-	}
-	return in, out
-}
-
 // ToolNames extracts tool call names from trajectory.
 func (t *Trajectory) ToolNames() []string {
 	if t == nil {

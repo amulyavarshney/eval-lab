@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 	"gopkg.in/yaml.v3"
 )
 
@@ -60,7 +60,6 @@ type Suite struct {
 type JudgeConfig struct {
 	Provider string `json:"provider" yaml:"provider"`
 	Enabled  bool   `json:"enabled,omitempty" yaml:"enabled,omitempty"`
-	Batch    bool   `json:"batch,omitempty" yaml:"batch,omitempty"`
 }
 
 // Config holds global application configuration.

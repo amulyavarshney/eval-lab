@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/perf"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/store"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/perf"
+	"github.com/amulyavarshney/eval-lab/internal/store"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 // Format renders a run result in the given format.

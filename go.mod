@@ -1,4 +1,4 @@
-module github.com/amulyavarshney/LLM_Evaluation_Go
+module github.com/amulyavarshney/eval-lab
 
 go 1.22
 

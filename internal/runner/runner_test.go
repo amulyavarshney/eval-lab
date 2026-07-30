@@ -5,10 +5,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/config"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/provider"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/runner"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/target"
+	"github.com/amulyavarshney/eval-lab/internal/config"
+	"github.com/amulyavarshney/eval-lab/internal/provider"
+	"github.com/amulyavarshney/eval-lab/internal/runner"
+	"github.com/amulyavarshney/eval-lab/internal/target"
 )
 
 func TestRunSingleTurnSuite(t *testing.T) {

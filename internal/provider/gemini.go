@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/config"
+	"github.com/amulyavarshney/eval-lab/internal/config"
 )
 
 // GeminiProvider implements Google Gemini generateContent API.

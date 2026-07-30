@@ -3,7 +3,7 @@ package trajectory
 import (
 	"fmt"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 // Score evaluates trajectory match against expectations.

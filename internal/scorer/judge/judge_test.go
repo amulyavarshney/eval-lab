@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/provider"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/scorer/judge"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/provider"
+	"github.com/amulyavarshney/eval-lab/internal/scorer/judge"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 func TestJudgeScore(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 // Breakdown holds latency analytics for a trajectory.

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/prompt"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/provider"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/prompt"
+	"github.com/amulyavarshney/eval-lab/internal/provider"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 // Judge performs weighted multi-dimensional LLM-as-judge scoring.

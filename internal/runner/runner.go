@@ -3,19 +3,18 @@ package runner
 import (
 	"context"
 	"fmt"
-	"strings"
 	"sync"
 	"time"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/config"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/perf"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/provider"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/safety"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/scorer/deterministic"
-	trajscorer "github.com/amulyavarshney/LLM_Evaluation_Go/internal/scorer/trajectory"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/scorer/judge"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/target"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/config"
+	"github.com/amulyavarshney/eval-lab/internal/perf"
+	"github.com/amulyavarshney/eval-lab/internal/provider"
+	"github.com/amulyavarshney/eval-lab/internal/safety"
+	"github.com/amulyavarshney/eval-lab/internal/scorer/deterministic"
+	trajscorer "github.com/amulyavarshney/eval-lab/internal/scorer/trajectory"
+	"github.com/amulyavarshney/eval-lab/internal/scorer/judge"
+	"github.com/amulyavarshney/eval-lab/internal/target"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 // ProgressEvent is emitted during evaluation.
@@ -283,12 +282,4 @@ func allScorersPassed(scorers []eval.ScorerResult) bool {
 		}
 	}
 	return true
-}
-
-// InputString extracts string input from a case.
-func InputString(c eval.Case) string {
-	if s, ok := c.Input.(string); ok {
-		return s
-	}
-	return strings.TrimSpace(fmt.Sprintf("%v", c.Input))
 }

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/config"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/config"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 // Store persists evaluation run results.
@@ -115,10 +115,8 @@ type CompareResult struct {
 	ScoreDelta    float64         `json:"score_delta"`
 	LatencyDelta  int64           `json:"latency_delta_ms"`
 	PassRateDelta float64         `json:"pass_rate_delta"`
-	CaseDiffs     []CaseDiff      `json:"case_diffs"`
-	Baseline      *eval.RunResult `json:"baseline"`
-	Candidate     *eval.RunResult `json:"candidate"`
-	Passed        bool            `json:"passed"`
+	CaseDiffs []CaseDiff `json:"case_diffs"`
+	Passed    bool       `json:"passed"`
 }
 
 // CaseDiff is per-case comparison.
@@ -135,8 +133,6 @@ func Compare(baseline, candidate *eval.RunResult) *CompareResult {
 	cr := &CompareResult{
 		BaselineID:  baseline.ID,
 		CandidateID: candidate.ID,
-		Baseline:    baseline,
-		Candidate:   candidate,
 	}
 	if baseline.TotalCases > 0 {
 		baseRate := float64(baseline.PassedCases) / float64(baseline.TotalCases)
@@ -218,6 +214,15 @@ func CheckThresholds(result *eval.RunResult, t config.Thresholds) (bool, []strin
 			if c.Metrics.P95Ms > t.MaxP95Ms {
 				failures = append(failures, fmt.Sprintf("case %s p95 %dms > max %dms", c.CaseID, c.Metrics.P95Ms, t.MaxP95Ms))
 			}
+		}
+	}
+	if t.MaxCostUSD > 0 {
+		var cost float64
+		for _, c := range result.Cases {
+			cost += c.Metrics.TotalCost
+		}
+		if cost > t.MaxCostUSD {
+			failures = append(failures, fmt.Sprintf("total cost $%.4f > max $%.4f", cost, t.MaxCostUSD))
 		}
 	}
 	return len(failures) == 0, failures

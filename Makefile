@@ -8,6 +8,7 @@ web:
 
 pages:
 	cd web && npm ci && npm run build:pages
+	cp web/dist-pages/index.html web/dist-pages/404.html
 
 cli: web
 	go build -o eval ./cmd/eval

@@ -3,7 +3,7 @@ package target
 import (
 	"context"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 // TurnRequest is sent to the agent target for one turn.

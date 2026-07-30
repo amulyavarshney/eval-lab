@@ -79,10 +79,6 @@ export const api = {
     if (await ensureDemoMode()) return DEMO_SUITES
     return request<SuiteInfo[]>('/api/v1/suites')
   },
-  providers: async () => {
-    if (await ensureDemoMode()) return { providers: ['mock (static)'] }
-    return request<{ providers: string[] }>('/api/v1/providers')
-  },
   compare: async (baseline: string, candidate: string) => {
     if (await ensureDemoMode()) return demoCompare(baseline, candidate)
     return request<CompareResult>(
@@ -121,15 +117,6 @@ export const api = {
       '/api/v1/generate',
       { method: 'POST', body: JSON.stringify(body) },
     )
-  },
-  runSuite: async (suite_path: string) => {
-    if (await ensureDemoMode()) {
-      return demoGetRun('demo-run-single-turn') as RunDetail
-    }
-    return request<RunDetail>('/api/v1/runs', {
-      method: 'POST',
-      body: JSON.stringify({ suite_path }),
-    })
   },
 }
 

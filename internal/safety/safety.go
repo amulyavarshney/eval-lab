@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 var (
@@ -107,14 +107,4 @@ func boolScore(passed bool) float64 {
 		return 1.0
 	}
 	return 0.0
-}
-
-// AllPassed returns true if all safety checks passed.
-func AllPassed(results []eval.ScorerResult) bool {
-	for _, r := range results {
-		if !r.Passed {
-			return false
-		}
-	}
-	return true
 }

@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/generate"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/generate"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 func TestFromFixtureTrace(t *testing.T) {

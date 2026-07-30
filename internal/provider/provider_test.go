@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/provider"
+	"github.com/amulyavarshney/eval-lab/internal/provider"
 )
 
 func TestMockProvider(t *testing.T) {

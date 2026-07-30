@@ -7,8 +7,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/config"
 )
 
 // MockProvider returns deterministic responses for offline testing.
@@ -106,9 +104,4 @@ func truncate(s string, n int) string {
 		return s
 	}
 	return s[:n] + "..."
-}
-
-// MockFromConfig creates mock from provider config.
-func MockFromConfig(pc config.ProviderConfig) *MockProvider {
-	return NewMock(pc.Name, pc.Model)
 }

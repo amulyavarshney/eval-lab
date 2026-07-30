@@ -1,7 +1,7 @@
 package provider
 
 import (
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/config"
+	"github.com/amulyavarshney/eval-lab/internal/config"
 )
 
 // CompatibleProvider wraps OpenAI-compatible endpoints (Azure, Ollama, Groq, vLLM, etc.).

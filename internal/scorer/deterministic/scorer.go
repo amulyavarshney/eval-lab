@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 )
 
 // Score runs deterministic assertions against output.
@@ -64,15 +64,5 @@ func validateJSON(output string) (bool, string) {
 	if err := json.Unmarshal([]byte(output), &v); err != nil {
 		return false, "invalid JSON: " + err.Error()
 	}
-	return true, "valid JSON"
-}
-
-// AllPassed returns true if all scorer results passed.
-func AllPassed(results []eval.ScorerResult) bool {
-	for _, r := range results {
-		if !r.Passed {
-			return false
-		}
-	}
-	return true
+	return true, "valid JSON (structure only)"
 }

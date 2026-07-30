@@ -10,16 +10,16 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/config"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/generate"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/provider"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/report"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/runner"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/scorer/judge"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/server"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/store"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/internal/target"
-	"github.com/amulyavarshney/LLM_Evaluation_Go/pkg/eval"
+	"github.com/amulyavarshney/eval-lab/internal/config"
+	"github.com/amulyavarshney/eval-lab/internal/generate"
+	"github.com/amulyavarshney/eval-lab/internal/provider"
+	"github.com/amulyavarshney/eval-lab/internal/report"
+	"github.com/amulyavarshney/eval-lab/internal/runner"
+	"github.com/amulyavarshney/eval-lab/internal/scorer/judge"
+	"github.com/amulyavarshney/eval-lab/internal/server"
+	"github.com/amulyavarshney/eval-lab/internal/store"
+	"github.com/amulyavarshney/eval-lab/internal/target"
+	"github.com/amulyavarshney/eval-lab/pkg/eval"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 )
@@ -344,14 +344,23 @@ func newJudgeCmd() *cobra.Command {
 			if err := yaml.Unmarshal(data, &c); err != nil {
 				return fmt.Errorf("parse case: %w", err)
 			}
-			cfg, _ := loadConfig()
-			reg, _ := provider.BuildFromConfig(cfg)
+			cfg, err := loadConfig()
+			if err != nil {
+				return err
+			}
+			reg, err := provider.BuildFromConfig(cfg)
+			if err != nil {
+				return err
+			}
 			rubric, err := config.LoadRubric(rubricPath)
 			if err != nil {
 				def := eval.DefaultRubric()
 				rubric = &def
 			}
-			p, _ := reg.Get("mock")
+			p, err := reg.Get("mock")
+			if err != nil {
+				return err
+			}
 			j := judge.New(p, *rubric, judge.NewCache())
 			tgt := target.NewMock()
 			msg := fmt.Sprintf("%v", c.Input)

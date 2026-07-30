@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   base: pages ? '/eval-lab/' : '/',
   build: {
-    outDir: pages ? '../../eval-lab' : '../internal/server/dist',
+    outDir: pages ? 'dist-pages' : '../internal/server/dist',
     emptyOutDir: true,
     sourcemap: !pages,
   },
